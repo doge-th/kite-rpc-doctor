@@ -63,6 +63,7 @@ python3 -m kite_rpc_doctor check \
 - `KITE_RPC_URL`: primary endpoint URL; credentials in URL userinfo are rejected.
 - `KITE_EXPECTED_CHAIN_ID`: decimal or `0x`-prefixed expected chain ID.
 - `KITE_RPC_TIMEOUT_SECONDS`: positive, finite request timeout.
+- `KITE_RPC_RETRIES`: non-negative retry attempts for connection-level transport failures (CLI `--retries` overrides). The default is 0 (no retries).
 - `KITE_MAX_BLOCK_AGE_SECONDS`: positive, finite maximum accepted block age. The default is 300 seconds.
 - `KITE_CONTRACT_ADDRESS`: optional 20-byte EVM address checked for deployed bytecode.
 - `KITE_SECONDARY_RPC_URL`: optional second endpoint used by `compare`.

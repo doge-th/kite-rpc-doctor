@@ -2,6 +2,13 @@
 
 Notable changes are documented here. The project follows semantic versioning.
 
+## 0.5.6 - 2026-11-30
+
+### Added
+
+- `check` and `compare` accept `--retries N` to enable retries for connection-level transport failures, wiring the existing `JsonRpcClient.max_retries` through the CLI. Default comes from `KITE_RPC_RETRIES` or 0 (no retries); negative values are rejected by argument parsing.
+- Regression tests for retry passthrough, the zero default, and negative-value rejection. README and usage docs updated.
+
 ## 0.5.5 - 2026-11-28
 
 ### Added

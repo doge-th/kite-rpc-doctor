@@ -77,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--rpc-url", default=os.environ.get("KITE_RPC_URL", "https://rpc-testnet.gokite.ai"))
     check.add_argument("--expected-chain-id", type=positive_chain_id, default=os.environ.get("KITE_EXPECTED_CHAIN_ID", "2368"))
     check.add_argument("--timeout", type=positive_seconds, default=os.environ.get("KITE_RPC_TIMEOUT_SECONDS", "10"))
+    check.add_argument("--retries", type=non_negative_int, default=os.environ.get("KITE_RPC_RETRIES", "0"), help="retry attempts for connection-level transport failures (default: KITE_RPC_RETRIES or 0)")
     check.add_argument("--max-block-age-seconds", type=positive_seconds, default=os.environ.get("KITE_MAX_BLOCK_AGE_SECONDS", "300"))
     check.add_argument("--contract-address", default=os.environ.get("KITE_CONTRACT_ADDRESS"))
     check.add_argument(
@@ -99,6 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compare.add_argument("--expected-chain-id", type=positive_chain_id, default=os.environ.get("KITE_EXPECTED_CHAIN_ID", "2368"))
     compare.add_argument("--timeout", type=positive_seconds, default=os.environ.get("KITE_RPC_TIMEOUT_SECONDS", "10"))
+    compare.add_argument("--retries", type=non_negative_int, default=os.environ.get("KITE_RPC_RETRIES", "0"), help="retry attempts for connection-level transport failures (default: KITE_RPC_RETRIES or 0)")
     compare.add_argument("--max-block-age-seconds", type=positive_seconds, default=os.environ.get("KITE_MAX_BLOCK_AGE_SECONDS", "300"))
     compare.add_argument("--max-block-delta", type=non_negative_int, default=os.environ.get("KITE_MAX_BLOCK_DELTA", "5"))
     compare.add_argument(
@@ -131,15 +133,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         headers = build_headers(args.header)
         if args.command == "compare":
             report = run_comparison(
-                JsonRpcClient(args.rpc_url, args.timeout, headers),
-                JsonRpcClient(args.secondary_rpc_url, args.timeout, headers),
+                JsonRpcClient(args.rpc_url, args.timeout, headers, args.retries),
+                JsonRpcClient(args.secondary_rpc_url, args.timeout, headers, args.retries),
                 args.expected_chain_id,
                 args.max_block_age_seconds,
                 args.max_block_delta,
             )
         else:
             report = run_doctor(
-                JsonRpcClient(args.rpc_url, args.timeout, headers),
+                JsonRpcClient(args.rpc_url, args.timeout, headers, args.retries),
                 args.expected_chain_id,
                 args.max_block_age_seconds,
                 contract_address=args.contract_address,
