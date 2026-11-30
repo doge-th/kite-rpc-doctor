@@ -228,6 +228,28 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("Name: value", errors.getvalue())
 
     @patch("kite_rpc_doctor.cli.JsonRpcClient")
+    def test_cli_passes_retries_to_client(self, client_type):
+        client_type.return_value.call.side_effect = ["0x940", "0x10", block_result()]
+        with redirect_stdout(io.StringIO()):
+            status = main(["check", "--retries", "2"])
+        self.assertEqual(status, 0)
+        self.assertEqual(client_type.call_args[0][3], 2)
+
+    @patch("kite_rpc_doctor.cli.JsonRpcClient")
+    def test_cli_defaults_retries_to_zero(self, client_type):
+        client_type.return_value.call.side_effect = ["0x940", "0x10", block_result()]
+        with redirect_stdout(io.StringIO()):
+            status = main(["check"])
+        self.assertEqual(status, 0)
+        self.assertEqual(client_type.call_args[0][3], 0)
+
+    def test_cli_rejects_negative_retries(self):
+        errors = io.StringIO()
+        with redirect_stderr(errors), self.assertRaises(SystemExit) as ctx:
+            main(["check", "--retries", "-1"])
+        self.assertEqual(ctx.exception.code, 2)
+
+    @patch("kite_rpc_doctor.cli.JsonRpcClient")
     def test_json_transport_error_is_structured(self, client_type):
         client_type.return_value.call.side_effect = RpcTransportError("offline")
         output = io.StringIO()

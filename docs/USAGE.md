@@ -2,13 +2,14 @@
 
 ```text
 kite-rpc-doctor check [--rpc-url URL] [--expected-chain-id ID]
-                      [--timeout SECONDS] [--max-block-age-seconds SECONDS]
+                      [--timeout SECONDS] [--retries N]
+                      [--max-block-age-seconds SECONDS]
                       [--contract-address ADDRESS]
                       [--header "NAME: VALUE"] [--json]
 
 kite-rpc-doctor compare --rpc-url URL --secondary-rpc-url URL
                         [--expected-chain-id ID] [--timeout SECONDS]
-                        [--max-block-age-seconds SECONDS]
+                        [--retries N] [--max-block-age-seconds SECONDS]
                         [--max-block-delta BLOCKS]
                         [--header "NAME: VALUE"] [--json]
 ```
@@ -54,6 +55,14 @@ python3 -m kite_rpc_doctor check \
 ```
 
 Header names are case-insensitive; supplying the same header twice (in any casing) is rejected with exit status 2.
+
+Retry transient connection failures up to three times per endpoint:
+
+```bash
+python3 -m kite_rpc_doctor check --retries 3
+```
+
+Retries apply to connection-level transport failures only; HTTP error responses and malformed JSON-RPC payloads fail immediately. The same value is used for both endpoints in `compare`.
 
 ## Endpoint comparison
 
