@@ -250,6 +250,39 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 2)
 
     @patch("kite_rpc_doctor.cli.JsonRpcClient")
+    def test_quiet_success_prints_nothing_and_exits_zero(self, client_type):
+        client_type.return_value.call.side_effect = ["0x940", "0x10", block_result()]
+        output = io.StringIO()
+        errors = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main(["check", "--quiet"])
+        self.assertEqual(status, 0)
+        self.assertEqual(output.getvalue(), "")
+        self.assertEqual(errors.getvalue(), "")
+
+    @patch("kite_rpc_doctor.cli.JsonRpcClient")
+    def test_quiet_failure_keeps_exit_status_without_output(self, client_type):
+        client_type.return_value.call.side_effect = ["0x1", "0x10", block_result()]
+        output = io.StringIO()
+        errors = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main(["check", "--quiet"])
+        self.assertEqual(status, 1)
+        self.assertEqual(output.getvalue(), "")
+        self.assertEqual(errors.getvalue(), "")
+
+    @patch("kite_rpc_doctor.cli.JsonRpcClient")
+    def test_quiet_transport_error_keeps_exit_status_without_output(self, client_type):
+        client_type.return_value.call.side_effect = RpcTransportError("offline")
+        output = io.StringIO()
+        errors = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main(["check", "--quiet"])
+        self.assertEqual(status, 2)
+        self.assertEqual(output.getvalue(), "")
+        self.assertEqual(errors.getvalue(), "")
+
+    @patch("kite_rpc_doctor.cli.JsonRpcClient")
     def test_json_transport_error_is_structured(self, client_type):
         client_type.return_value.call.side_effect = RpcTransportError("offline")
         output = io.StringIO()

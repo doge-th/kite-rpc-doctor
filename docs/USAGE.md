@@ -64,6 +64,12 @@ python3 -m kite_rpc_doctor check --retries 3
 
 Retries apply to connection-level transport failures only; HTTP error responses and malformed JSON-RPC payloads fail immediately. The same value is used for both endpoints in `compare`.
 
+For cron or CI pipelines that only need the exit code, `--quiet` suppresses all output:
+
+```bash
+python3 -m kite_rpc_doctor check --quiet || echo "RPC unhealthy" >&2
+```
+
 ## Endpoint comparison
 
 Replace the placeholder with an independent Kite RPC provider:
