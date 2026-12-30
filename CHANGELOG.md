@@ -2,6 +2,13 @@
 
 Notable changes are documented here. The project follows semantic versioning.
 
+## 0.5.7 - 2026-12-30
+
+### Added
+
+- `check` and `compare` accept `--quiet`: no stdout or stderr output at all, with exit status semantics unchanged (0 pass, 1 failed check, 2 transport/configuration error). Intended for cron jobs and CI pipelines that only need the exit code.
+- Regression tests covering quiet success, quiet failed check, and quiet transport error.
+
 ## 0.5.6 - 2026-11-30
 
 ### Added

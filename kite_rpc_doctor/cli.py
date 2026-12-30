@@ -1,4 +1,6 @@
 import argparse
+import contextlib
+import io
 import json
 import math
 import os
@@ -89,6 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="custom HTTP header for RPC requests (repeatable)",
     )
     check.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    check.add_argument("--quiet", action="store_true", help="emit no output; rely on the exit status")
 
     compare = commands.add_parser("compare", help="compare two independent Kite RPC endpoints")
     compare.add_argument("--rpc-url", default=os.environ.get("KITE_RPC_URL", "https://rpc-testnet.gokite.ai"))
@@ -112,6 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="custom HTTP header for RPC requests (repeatable)",
     )
     compare.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    compare.add_argument("--quiet", action="store_true", help="emit no output; rely on the exit status")
     return parser
 
 
@@ -129,6 +133,14 @@ def build_headers(pairs: List["tuple[str, str]"]) -> Dict[str, str]:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.quiet:
+        sink = io.StringIO()
+        with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
+            return _run(args)
+    return _run(args)
+
+
+def _run(args: argparse.Namespace) -> int:
     try:
         headers = build_headers(args.header)
         if args.command == "compare":
